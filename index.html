@@ -28,7 +28,7 @@ p{margin:0}
 .in{max-width:560px;margin:auto;padding-inline:20px}
 .row{display:flex;gap:8px}
 
-/* The top panel is an instrument cluster: the needle starts at full on Monday and falls as you spend. */
+/* The top panel is an instrument cluster: the needle starts at full on Sunday and falls as you spend. */
 #tank{background:var(--panel);padding:max(8px,env(safe-area-inset-top)) 0 16px;--lit:var(--ink);transition:--left .6s cubic-bezier(.25,.1,.25,1)}
 body[data-level=low] #tank{--lit:var(--amber)}
 body[data-level=over] #left{color:var(--red)}
@@ -206,7 +206,7 @@ const $ = id => document.getElementById(id);
 // Days are plain 'YYYY-MM-DD' text and the math is done in UTC, so the phone's own time zone can't shift them.
 const today = () => new Date(Date.now() + UTC_OFFSET * 36e5).toISOString().slice(0, 10);
 const plus = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
-const monday = day => plus(day, -((new Date(day).getUTCDay() + 6) % 7));
+const weekOf = day => plus(day, -new Date(day).getUTCDay());   // weeks run Sunday to Saturday
 const show = (day, options) => new Date(day).toLocaleDateString('en-CA', { timeZone: 'UTC', ...options });
 const short = day => show(day, { month: 'short', day: 'numeric' });
 const range = (a, b) => `${short(a)} – ${a.slice(0, 7) === b.slice(0, 7) ? Number(b.slice(8)) : short(b)}`;
@@ -247,9 +247,10 @@ function change(fn) {
   draw();
   return true;
 }
-const budgetFor = week => data.budgets.filter(b => b.from <= week).sort((a, b) => a.from < b.from ? 1 : -1)[0]?.cents ?? BUDGET;
+// Compared with the week's last day, because amounts saved when weeks began on Monday start a day into the week.
+const budgetFor = week => data.budgets.filter(b => b.from <= plus(week, 6)).sort((a, b) => a.from < b.from ? 1 : -1)[0]?.cents ?? BUDGET;
 
-let seenDay = today(), week = monday(seenDay);
+let seenDay = today(), week = weekOf(seenDay);
 
 function li(...children) { const e = document.createElement('li'); e.append(...children); return e; }
 function el(tag, text, props = {}) { return Object.assign(document.createElement(tag), { textContent: text }, props); }
@@ -308,7 +309,7 @@ function drawSearch() {
 }
 
 function draw() {
-  const now = today(), thisWeek = monday(now), current = week === thisWeek;
+  const now = today(), thisWeek = weekOf(now), current = week === thisWeek;
   const list = inWeek(week).sort(newest);
   const budget = budgetFor(week), spent = sum(list), left = budget - spent;
   document.body.dataset.level = left < 0 ? 'over' : left <= budget / 5 ? 'low' : 'fine';
@@ -318,9 +319,9 @@ function draw() {
   const days = (Date.parse(plus(thisWeek, 7)) - Date.parse(now)) / 864e5;
   const perDay = Math.floor(left / days / 100) * 100;
   $('detail').textContent = !current ? `${money(spent)} spent` :
-    left < 0 ? 'over' : left === 0 ? 'until Monday' : days === 1 ? 'last day' : `${money(perDay)} a day`;
+    left < 0 ? 'over' : left === 0 ? 'until Sunday' : days === 1 ? 'last day' : `${money(perDay)} a day`;
   const first = data.entries.reduce((a, e) => e.day < a ? e.day : a, now);
-  $('prev').disabled = week <= monday(first);
+  $('prev').disabled = week <= weekOf(first);
   $('next').disabled = current;
   $('add').hidden = $('copy').hidden = !current;
   $('day').max = now;
@@ -405,10 +406,10 @@ $('next').onclick = () => { week = plus(week, 7); draw(); };
 
 // One line for the nightly check-in. The week total lets it catch anything a missed night left out.
 function checkIn() {
-  const now = today(), list = inWeek(monday(now)), day = list.filter(e => e.day === now);
+  const now = today(), list = inWeek(weekOf(now)), day = list.filter(e => e.day === now);
   const parts = l => byCat(l).map(([cat, c]) => `${money(c)} ${cat.toLowerCase()}`).join(', ');
   return `Spending for ${long(now)}: ${parts(day) || '$0'}. ` +
-    `Week so far: ${money(sum(list))} of ${money(budgetFor(monday(now)))}${list.length ? ` (${parts(list)})` : ''}.`;
+    `Week so far: ${money(sum(list))} of ${money(budgetFor(weekOf(now)))}${list.length ? ` (${parts(list)})` : ''}.`;
 }
 $('copy').onclick = async () => {
   const text = checkIn();
@@ -446,9 +447,9 @@ $('settings').onclick = e => {   // a tap outside closes it
 
 $('budget-form').onsubmit = e => {
   e.preventDefault();
-  const c = cents($('budget').value), from = monday(today());
+  const c = cents($('budget').value), from = weekOf(today());
   if (!c) return toast('Enter an amount');
-  if (change(d => { d.budgets = [...d.budgets.filter(b => b.from !== from), { from, cents: c }]; }))
+  if (change(d => { d.budgets = [...d.budgets.filter(b => weekOf(b.from) !== from), { from, cents: c }]; }))
     $('settings').close();
 };
 
@@ -481,7 +482,7 @@ $('file').onchange = async () => {
   broken = false;
   if (change(d => {
     d.entries.push(...missing);
-    d.budgets.push(...saved.budgets.filter(b => !d.budgets.some(o => o.from === b.from)));
+    d.budgets.push(...saved.budgets.filter(b => !d.budgets.some(o => weekOf(o.from) === weekOf(b.from))));
     d.backedUp ??= isDay(saved.backedUp) ? saved.backedUp : null;
   })) toast(`Restored ${missing.length} ${missing.length === 1 ? 'purchase' : 'purchases'}`);
 };
@@ -490,7 +491,7 @@ $('file').onchange = async () => {
 function tick() {
   const now = today();
   if (now === seenDay) return;
-  if (week === monday(seenDay)) week = monday(now);
+  if (week === weekOf(seenDay)) week = weekOf(now);
   if ($('day').value === seenDay) $('day').value = now;
   seenDay = now;
   draw();
