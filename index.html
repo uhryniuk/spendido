@@ -33,7 +33,7 @@ p{margin:0}
 body[data-level=low] #tank{--lit:var(--amber)}
 body[data-level=over] #left{color:var(--red)}
 .bar{display:flex;align-items:center;margin-inline:-14px}
-.bar button,#entries button,#undo,#close-settings{background:none;width:48px;padding:12px;flex:none}
+.bar button,.list .delete,#undo,#close-settings{background:none;width:48px;padding:12px;flex:none}
 #week{white-space:nowrap;font-size:15px}
 #next{margin-right:auto}
 #open-settings{position:relative}
@@ -69,12 +69,22 @@ main{padding-block:12px 40px}
 #cats small{font-size:14px;color:var(--soft);min-height:1.35em}
 
 ul{list-style:none;margin:20px 0 0;padding:0}
-#entries li{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:60px}
-#entries li>svg{flex:none;color:var(--soft)}
-#entries .what{flex:1;min-width:0;overflow-wrap:anywhere}
-.what small{color:var(--soft);font-size:14px;margin-left:8px}
-#entries b{font-weight:600}
-#entries button{color:var(--soft);margin:0 -12px 0 -8px}
+.list li{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:60px}
+.list li>svg{flex:none;color:var(--soft)}
+.list .what{flex:1;min-width:0;overflow-wrap:anywhere}
+.what small{color:var(--soft);font-size:14px}
+.list b{font-weight:600}
+.list .what{align-self:stretch;min-height:60px;display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;background:none;border-radius:0;padding:8px 0;text-align:left}
+.list input{flex:1;min-width:0;height:44px;border:0;border-bottom:1px solid var(--ink);background:none;outline:0;padding:0}
+.list .delete{color:var(--soft);margin:0 -12px 0 -8px}
+
+#search{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--bg);color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 0 40px}
+#close-search{background:none}
+#filters{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+#filters button{display:grid;place-items:center;padding:0;color:var(--soft)}
+#filters [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#found{font-size:32px;letter-spacing:-.02em;margin-top:20px}
+#results{margin-top:8px}
 
 #settings{width:min(480px,calc(100% - 32px));border:0;border-radius:12px;background:var(--panel);color:var(--ink);padding:20px}
 #settings::backdrop{background:#000000b3}
@@ -88,8 +98,8 @@ ul{list-style:none;margin:20px 0 0;padding:0}
 
 #toast{inset:max(4px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);width:min(520px,calc(100% - 32px));margin:0;border:0;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 4px 0 16px;min-height:48px}
 #toast:popover-open{display:flex}
-@media (hover:hover){button:enabled:hover{background:var(--press)}.bar button:enabled:hover,#entries button:hover,#undo:hover,#close-settings:hover{background:none}#settings .main:hover{background:var(--soft)}}
-@media (max-width:350px){#cats button,#cats small{font-size:12px}}
+@media (hover:hover){button:enabled:hover{background:var(--press)}.bar button:enabled:hover,.list button:hover,#close-search:hover,#undo:hover,#close-settings:hover{background:none}#settings .main:hover{background:var(--soft)}}
+@media (max-width:350px){.bar button{width:40px;padding:12px 8px}#cats button,#cats small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -98,6 +108,7 @@ ul{list-style:none;margin:20px 0 0;padding:0}
   <symbol id="i-prev"><path d="M14 6l-6 6 6 6"/></symbol>
   <symbol id="i-next"><path d="M10 6l6 6-6 6"/></symbol>
   <symbol id="i-copy"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></symbol>
+  <symbol id="i-search"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
   <symbol id="i-settings"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
   <symbol id="i-edit"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></symbol>
   <symbol id="i-close"><path d="M7 7l10 10M17 7L7 17"/></symbol>
@@ -120,6 +131,7 @@ ul{list-style:none;margin:20px 0 0;padding:0}
       <button id="prev" aria-label="Week before"><svg><use href="#i-prev"/></svg></button>
       <span id="week"></span>
       <button id="next" aria-label="Week after"><svg><use href="#i-next"/></svg></button>
+      <button id="open-search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
       <button id="copy" aria-label="Copy for check-in"><svg><use href="#i-copy"/></svg></button>
       <button id="open-settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button>
     </div>
@@ -137,14 +149,26 @@ ul{list-style:none;margin:20px 0 0;padding:0}
     </div>
     <div class="row" id="extra" hidden>
       <label class="field date"><input id="day" type="date" aria-label="Day" required></label>
-      <label class="field note"><input id="note" maxlength="80" placeholder="Note" aria-label="Note"></label>
+      <label class="field note"><input id="note" maxlength="200" placeholder="Note" aria-label="Note"></label>
     </div>
     <p id="hint" role="status"></p>
     <div id="keys"></div>
   </form>
   <div id="cats"></div>
-  <ul id="entries"></ul>
+  <ul id="entries" class="list"></ul>
 </main>
+
+<dialog id="search" aria-label="Search">
+  <div class="in">
+    <div class="row">
+      <label class="field note"><input id="query" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search notes"></label>
+      <button type="button" class="square" id="close-search" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="filters"></div>
+    <p id="found" role="status"></p>
+    <ul id="results" class="list"></ul>
+  </div>
+</dialog>
 
 <dialog id="settings" aria-label="Settings">
   <form id="budget-form" autocomplete="off">
@@ -236,13 +260,56 @@ function icon(name) {
   svg.append(use);
   return svg;
 }
+const newest = (a, b) => a.day === b.day ? b.at - a.at : a.day < b.day ? 1 : -1;
 const inWeek = w => data.entries.filter(e => e.day >= w && e.day <= plus(w, 6));
 const byCat = list => [...new Set([...CATS.map(c => c.name), ...list.map(e => e.cat)])]
   .map(cat => [cat, sum(list.filter(e => e.cat === cat))]).filter(([, c]) => c);
 
+// One purchase. Tapping its name edits the note.
+function row(e, when) {
+  const cat = CATS.find(c => c.name === e.cat);
+  const what = el('button', e.note || cat?.label || e.cat, { type: 'button', className: 'what', ariaLabel: `${e.note || e.cat}, ${when}, edit note` });
+  what.append(el('small', when));
+  what.onclick = () => {
+    const input = el('input', '', { value: e.note, maxLength: 200, placeholder: 'Note', ariaLabel: 'Note' });
+    let done = false;
+    input.onkeydown = k => { if (k.key === 'Enter') input.blur(); };
+    input.onblur = () => {
+      if (done) return;
+      done = true;
+      const note = input.value.trim();
+      if (note === e.note || !change(d => { d.entries.find(o => o.id === e.id).note = note; })) input.replaceWith(what);
+    };
+    what.replaceWith(input);
+    input.focus();
+  };
+  const x = el('button', '', { type: 'button', className: 'delete', ariaLabel: `Delete ${money(e.cents)}, ${e.note || e.cat}` });
+  x.append(icon('close'));
+  x.onclick = () => {
+    if (change(d => { d.entries = d.entries.filter(o => o.id !== e.id); }))
+      toast(`Deleted ${money(e.cents)}`, () => change(d => { d.entries.push(e); }));
+  };
+  return li(icon(cat?.icon ?? 'other'), what, el('b', money(e.cents)), x);
+}
+
+// Search covers every week. Each word has to appear in the note or category; accents and capitals don't matter.
+const MOST = 200;   // rows shown at once; the total still counts everything found
+const picked = new Set();
+const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+function drawSearch() {
+  const words = plain($('query').value).split(/\s+/).filter(Boolean);
+  const found = data.entries.filter(e => {
+    if (picked.size && !picked.has(e.cat)) return false;
+    const text = plain(`${e.note} ${e.cat}`);
+    return words.every(w => text.includes(w));
+  }).sort(newest);
+  $('found').textContent = money(sum(found));
+  $('results').replaceChildren(...found.slice(0, MOST).map(e => row(e, short(e.day) + (e.day.slice(0, 4) === today().slice(0, 4) ? '' : ', ' + e.day.slice(0, 4)))));
+}
+
 function draw() {
   const now = today(), thisWeek = monday(now), current = week === thisWeek;
-  const list = inWeek(week).sort((a, b) => a.day === b.day ? b.at - a.at : a.day < b.day ? 1 : -1);
+  const list = inWeek(week).sort(newest);
   const budget = budgetFor(week), spent = sum(list), left = budget - spent;
   document.body.dataset.level = left < 0 ? 'over' : left <= budget / 5 ? 'low' : 'fine';
   $('tank').style.setProperty('--left', Math.max(0, left / budget));
@@ -258,18 +325,7 @@ function draw() {
   $('add').hidden = $('copy').hidden = !current;
   $('day').max = now;
 
-  $('entries').replaceChildren(...list.map(e => {
-    const cat = CATS.find(c => c.name === e.cat);
-    const what = el('span', e.note || cat?.label || e.cat, { className: 'what' });
-    what.append(el('small', show(e.day, { weekday: 'short' })));
-    const x = el('button', '', { ariaLabel: `Delete ${money(e.cents)}, ${e.note || e.cat}` });
-    x.append(icon('close'));
-    x.onclick = () => {
-      if (change(d => { d.entries = d.entries.filter(o => o.id !== e.id); }))
-        toast(`Deleted ${money(e.cents)}`, () => change(d => { d.entries.push(e); }));
-    };
-    return li(icon(cat?.icon ?? 'other'), what, el('b', money(e.cents)), x);
-  }));
+  $('entries').replaceChildren(...list.map(e => row(e, show(e.day, { weekday: 'short' }))));
   for (const b of $('cats').children) {
     const c = sum(list.filter(e => e.cat === b.name));
     b.disabled = !current;
@@ -280,6 +336,7 @@ function draw() {
   if (document.activeElement !== $('budget')) $('budget').value = (budgetFor(thisWeek) / 100).toFixed(2).replace('.00', '');
   $('backed').textContent = `Saved only on this phone. Last backup: ${data.backedUp ? short(data.backedUp) : 'never'}.`;
   const since = data.backedUp ?? first;
+  if ($('search').open) drawSearch();
   // A red dot on the settings icon means it's time to back up.
   const due = data.entries.length > 0 && plus(since, 14) <= now;
   $('open-settings').classList.toggle('due', due);
@@ -292,8 +349,9 @@ function toast(text, onUndo) {
   undo = onUndo;
   $('toast-text').textContent = text;
   $('undo').hidden = !onUndo;
-  // Closing and reopening puts it above the settings window.
+  // An open window blocks taps on everything outside it, so the message moves inside.
   $('toast').hidePopover();
+  (document.querySelector('dialog[open]') ?? document.body).append($('toast'));
   $('toast').showPopover();
   toastTimer = setTimeout(() => $('toast').hidePopover(), 5000);
 }
@@ -357,6 +415,27 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(text); toast('Copied'); }
   catch { toast(text); }
 };
+
+$('filters').append(...CATS.map(({ name, icon: i }) => {
+  const b = el('button', '', { type: 'button', ariaLabel: name, ariaPressed: 'false' });
+  b.append(icon(i));
+  b.onclick = () => {
+    if (!picked.delete(name)) picked.add(name);
+    b.ariaPressed = picked.has(name);
+    drawSearch();
+  };
+  return b;
+}));
+$('open-search').onclick = () => {
+  $('query').value = '';
+  picked.clear();
+  for (const b of $('filters').children) b.ariaPressed = false;
+  $('search').showModal();
+  drawSearch();
+};
+$('close-search').onclick = () => $('search').close();
+$('query').oninput = drawSearch;
+$('query').onkeydown = e => { if (e.key === 'Enter') $('query').blur(); };
 
 $('open-settings').onclick = () => { draw(); $('settings').showModal(); };
 $('close-settings').onclick = () => $('settings').close();
