@@ -13,10 +13,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @property --left{syntax:'<number>';inherits:true;initial-value:1}
-:root{color-scheme:light dark;
-  --bg:light-dark(#fff,#010205);--ink:light-dark(#010205,#fafbff);--soft:light-dark(#5a5b61,#a3a4aa);
-  --line:light-dark(#d8d8db,#2e2f34);--key:light-dark(#f1f1f4,#1a1a1c);--press:light-dark(#dcdce0,#303035);
-  --red:light-dark(#ba1720,#fc4040);--amber:#f3be00;--focus:light-dark(#1a44ea,#6d8bff);--tank:#0e0e12}
+:root{color-scheme:dark;
+  --bg:#010205;--ink:#fafbff;--soft:#a3a4aa;
+  --line:#2e2f34;--key:#1a1a1c;--press:#303035;
+  --red:#fc4040;--amber:#f3be00;--focus:#6d8bff;--tank:#0e0e12}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
@@ -27,7 +27,7 @@ button:disabled{opacity:.3;cursor:default}
 [hidden]{display:none!important}
 
 /* The top panel is an instrument cluster: the needle starts at full on Monday and falls as you spend. */
-#tank{color-scheme:dark;background:var(--tank);color:var(--ink);padding:max(8px,env(safe-area-inset-top)) 0 28px;--left:1;--lit:var(--ink);transition:--left .6s cubic-bezier(.25,.1,.25,1)}
+#tank{background:var(--tank);color:var(--ink);padding:max(8px,env(safe-area-inset-top)) 0 28px;--left:1;--lit:var(--ink);transition:--left .6s cubic-bezier(.25,.1,.25,1)}
 body[data-level=low] #tank{--lit:var(--amber)}
 body[data-level=over] #left{color:var(--red)}
 .in{max-width:560px;margin:auto;padding-inline:20px}
@@ -121,10 +121,11 @@ details label{display:block;margin-bottom:8px}
   <section id="by-cat"><h2>By category</h2><ul id="totals"></ul></section>
 
   <details>
-    <summary>Budget and backup</summary>
+    <summary>Settings</summary>
     <form id="budget-form" class="budget">
-      <label for="budget">Weekly budget, from this week on</label>
+      <label for="budget">Starting amount each week</label>
       <div class="row"><span class="field">$<input id="budget" inputmode="decimal"></span><button>Save</button></div>
+      <p class="quiet">Applies from this week on. Past weeks keep the amount they had.</p>
     </form>
     <p class="quiet" id="backed"></p>
     <div class="row">
@@ -293,7 +294,7 @@ $('budget-form').onsubmit = e => {
   if (!c) return toast('Enter a weekly amount, like 600.');
   $('budget').blur();
   if (change(d => { d.budgets = [...d.budgets.filter(b => b.from !== from), { from, cents: c }]; }))
-    toast(`Your week is now ${money(c)}.`);
+    toast(`Your week now starts at ${money(c)}.`);
 };
 
 // The backup is JSON in a .txt file, because Android's share sheet refuses .json files.
