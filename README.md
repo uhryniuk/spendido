@@ -1,6 +1,7 @@
 # Weekly spending
 
 A counter that starts at a set amount every Monday (Winnipeg time), $600 unless you change it, and drops as you log spending.
+To log something, type the amount and tap a category. The pencil adds a note or an earlier day.
 It is one HTML file with no dependencies and no build step, and it works offline.
 
 ## Where the data is

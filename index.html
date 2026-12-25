@@ -13,86 +13,118 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @property --left{syntax:'<number>';inherits:true;initial-value:1}
-:root{color-scheme:dark;
-  --bg:#010205;--ink:#fafbff;--soft:#a3a4aa;
-  --line:#2e2f34;--key:#1a1a1c;--press:#303035;
-  --red:#fc4040;--amber:#f3be00;--focus:#6d8bff;--tank:#0e0e12}
+:root{color-scheme:dark;--bg:#010205;--panel:#0e0e12;--key:#1a1a1c;--press:#303035;--line:#2e2f34;
+  --ink:#fafbff;--soft:#a3a4aa;--red:#fc4040;--amber:#f3be00;--focus:#6d8bff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;border:0;border-radius:8px;background:var(--key);padding:10px 16px;touch-action:manipulation;transition:background-color .25s}
 button:active{background:var(--press)}
 button:disabled{opacity:.3;cursor:default}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}
+p{margin:0}
+.in{max-width:560px;margin:auto;padding-inline:20px}
+.row{display:flex;gap:8px}
 
 /* The top panel is an instrument cluster: the needle starts at full on Monday and falls as you spend. */
-#tank{background:var(--tank);color:var(--ink);padding:max(8px,env(safe-area-inset-top)) 0 28px;--left:1;--lit:var(--ink);transition:--left .6s cubic-bezier(.25,.1,.25,1)}
+#tank{background:var(--panel);padding:max(8px,env(safe-area-inset-top)) 0 16px;--lit:var(--ink);transition:--left .6s cubic-bezier(.25,.1,.25,1)}
 body[data-level=low] #tank{--lit:var(--amber)}
 body[data-level=over] #left{color:var(--red)}
-.in{max-width:560px;margin:auto;padding-inline:20px}
-.week{display:flex;align-items:center;justify-content:space-between;margin-inline:-14px}
-#week{white-space:nowrap}
-.week button{background:none;width:48px;padding:0;font-size:26px;line-height:1}
-#left{font-size:clamp(56px,19vw,96px);font-weight:400;letter-spacing:-.04em;line-height:1;margin:20px 0 8px -.04em}
-.tank-text{margin:0;color:var(--soft)}
-#gauge{position:relative;height:36px;margin-top:28px}
+.bar{display:flex;align-items:center;margin-inline:-14px}
+.bar button,#entries button,#undo,#close-settings{background:none;width:48px;padding:12px;flex:none}
+#week{white-space:nowrap;font-size:15px}
+#next{margin-right:auto}
+#open-settings{position:relative}
+.due::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+#left{font-size:clamp(52px,17vw,80px);font-weight:400;letter-spacing:-.04em;line-height:1;margin:4px 0 6px -.04em}
+#detail{color:var(--soft);min-height:1.45em}
+#gauge{position:relative;height:28px;margin-top:18px}
 #ticks{position:absolute;inset:0;
   background:linear-gradient(90deg,var(--lit) calc(var(--left)*100%),#46474e 0);
   mask:repeating-linear-gradient(90deg,#000 0 2px,#0000 0 calc((100% - 2px)/6)),
     repeating-linear-gradient(90deg,#000 0 2px,#0000 0 calc((100% - 2px)/48)) bottom/100% 50% no-repeat}
 #gauge::after{content:'';position:absolute;top:-8px;bottom:0;left:calc(var(--left)*(100% - 4px));width:4px;border-radius:2px;background:var(--red)}
 
-form{padding-top:24px}
-.row{display:flex;gap:8px}
-.field{display:flex;align-items:center;min-height:60px;border:1px solid transparent;border-radius:8px;background:var(--key);padding-inline:16px}
+main{padding-block:12px 40px}
+.field{display:flex;align-items:center;min-height:56px;border:1px solid transparent;border-radius:8px;background:var(--key);padding-inline:16px}
 .field:focus-within{border-color:var(--ink)}
 .field input{border:0;background:none;outline:0;width:100%;min-width:0;min-height:48px;padding:0}
-.amount{flex:1;font-size:26px;gap:4px}
+.amount{flex:1;min-height:56px;font-size:28px;gap:4px}
+.square{width:56px;padding:16px}
+.square[aria-expanded=true]{background:var(--press)}
+#extra{margin-top:8px}
 .date{flex:none;width:158px}
-.note{margin-top:8px;min-height:52px}
+.note{flex:1}
 ::placeholder{color:var(--soft);opacity:1}
-.hint{margin:20px 0 10px;color:var(--soft)}
-.hint.ask{color:var(--ink);font-weight:600}
-#cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#cats button{text-align:left;min-height:60px;line-height:1.3}
+#hint:not(:empty){margin-top:8px}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#keys button{display:grid;place-items:center;background:none;font-size:24px;line-height:1;padding:0}
+#keys button:active{background:var(--press)}
+#cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#cats button{display:flex;flex-direction:column;align-items:center;padding:8px 2px 4px;font-size:14px;line-height:1.35}
+#cats button:disabled{opacity:1}
+#cats svg{margin-bottom:2px}
+#cats small{font-size:14px;color:var(--soft);min-height:1.35em}
 
-h2{font-size:22px;font-weight:400;letter-spacing:-.01em;margin:44px 0 8px}
-ul{list-style:none;margin:0;padding:0}
-#entries li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:64px}
+ul{list-style:none;margin:20px 0 0;padding:0}
+#entries li{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:60px}
+#entries li>svg{flex:none;color:var(--soft)}
 #entries .what{flex:1;min-width:0;overflow-wrap:anywhere}
-.what small{display:block;color:var(--soft);font-size:14px}
-b{font-weight:600}
-#entries button{background:none;color:var(--soft);width:48px;padding:0;margin-right:-16px;font-size:22px}
-#totals li{display:flex;justify-content:space-between;padding:8px 0}
-.quiet{color:var(--soft);margin:8px 0}
-.wide{width:100%;margin-top:24px;background:var(--ink);color:var(--bg)}
-.wide:active{background:var(--soft)}
-details{margin:44px 0 100px;border-top:1px solid var(--line)}
-summary{padding:18px 0;cursor:pointer}
-details form{padding-top:8px}
-details label{display:block;margin-bottom:8px}
-.budget .field{flex:1}
-#nudge{margin-top:24px;padding:16px;border-radius:8px;background:var(--key)}
-#nudge button{display:block;margin-top:12px;background:var(--ink);color:var(--bg)}
+.what small{color:var(--soft);font-size:14px;margin-left:8px}
+#entries b{font-weight:600}
+#entries button{color:var(--soft);margin:0 -12px 0 -8px}
 
-#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 32px));display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;min-height:60px;box-shadow:0 4px 16px #00000029}
-#toast button{background:none;font-weight:600;text-decoration:underline}
-@media (hover:hover){button:enabled:hover{background:var(--press)}.week button:enabled:hover,#entries button:hover,#toast button:hover{background:none}.wide:enabled:hover,#nudge button:hover{background:var(--soft)}}
-@media (max-width:350px){.week{font-size:15px}.date{width:138px;padding-inline:8px}}
+#settings{width:min(480px,calc(100% - 32px));border:0;border-radius:12px;background:var(--panel);color:var(--ink);padding:20px}
+#settings::backdrop{background:#000000b3}
+#settings label{display:block;margin-bottom:16px;line-height:1.5}
+#settings .row+*,#settings form+.row{margin-top:8px}
+#settings .row>button{display:flex;align-items:center;justify-content:center;gap:10px}
+#settings form+.row>button{flex:1}
+#settings .main{background:var(--ink);color:var(--bg)}
+#backed{color:var(--soft);font-size:14px;margin-top:14px!important}
+#close-settings{position:absolute;top:8px;right:8px;margin:0!important}
+
+#toast{inset:max(4px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%);width:min(520px,calc(100% - 32px));margin:0;border:0;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 4px 0 16px;min-height:48px}
+#toast:popover-open{display:flex}
+@media (hover:hover){button:enabled:hover{background:var(--press)}.bar button:enabled:hover,#entries button:hover,#undo:hover,#close-settings:hover{background:none}#settings .main:hover{background:var(--soft)}}
+@media (max-width:350px){#cats button,#cats small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg hidden>
+  <symbol id="i-prev"><path d="M14 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next"><path d="M10 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></symbol>
+  <symbol id="i-settings"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-edit"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></symbol>
+  <symbol id="i-close"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-undo"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></symbol>
+  <symbol id="i-backup"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-restore"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-erase"><path d="M9 6h12v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5"/></symbol>
+  <symbol id="i-cart"><path d="M3 4h2.5l2.2 11h10L20 7H6.1"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></symbol>
+  <symbol id="i-food"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 10H17"/></symbol>
+  <symbol id="i-bag"><path d="M5 8h14l1 13H4zM8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></symbol>
+  <symbol id="i-ticket"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM14 6v2m0 2.7v2.6M14 16v2"/></symbol>
+  <symbol id="i-cash"><path d="M2.5 6h19v12h-19zM6 12h.01M18 12h.01"/><circle cx="12" cy="12" r="2.75"/></symbol>
+  <symbol id="i-vice"><path d="M3.5 3h9l-.5 6a4 4 0 0 1-8 0zM8 13v8M5 21h6M14 18h7.5v3H14zM19 15c0-2-2-2-2-4s2-2 2-4"/></symbol>
+  <symbol id="i-other"><circle cx="12" cy="12" r="8"/></symbol>
+</svg>
+
 <header id="tank">
   <div class="in">
-    <div class="week">
-      <button id="prev" aria-label="Week before">‹</button>
+    <div class="bar">
+      <button id="prev" aria-label="Week before"><svg><use href="#i-prev"/></svg></button>
       <span id="week"></span>
-      <button id="next" aria-label="Week after">›</button>
+      <button id="next" aria-label="Week after"><svg><use href="#i-next"/></svg></button>
+      <button id="copy" aria-label="Copy for check-in"><svg><use href="#i-copy"/></svg></button>
+      <button id="open-settings" aria-label="Settings"><svg><use href="#i-settings"/></svg></button>
     </div>
     <h1 id="left"></h1>
-    <p class="tank-text" id="detail"></p>
+    <p id="detail"></p>
     <div id="gauge" aria-hidden="true"><div id="ticks"></div></div>
   </div>
 </header>
@@ -100,51 +132,50 @@ details label{display:block;margin-bottom:8px}
 <main class="in">
   <form id="add" autocomplete="off">
     <div class="row">
-      <label class="field amount">$<input id="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount"></label>
+      <label class="field amount">$<input id="amount" inputmode="none" placeholder="0" aria-label="Amount"></label>
+      <button type="button" class="square" id="more" aria-label="Day and note" aria-expanded="false" aria-controls="extra"><svg><use href="#i-edit"/></svg></button>
+    </div>
+    <div class="row" id="extra" hidden>
       <label class="field date"><input id="day" type="date" aria-label="Day" required></label>
+      <label class="field note"><input id="note" maxlength="80" placeholder="Note" aria-label="Note"></label>
     </div>
-    <label class="field note"><input id="note" maxlength="80" placeholder="Note (optional)" aria-label="Note"></label>
-    <p class="hint" id="hint" role="status"></p>
-    <div id="cats"></div>
+    <p id="hint" role="status"></p>
+    <div id="keys"></div>
   </form>
-
-  <div id="nudge" hidden>
-    <span>These numbers only exist on this phone, and there's no recent backup.</span>
-    <button type="button" data-backup>Back up now</button>
-  </div>
-
-  <h2 id="list-title"></h2>
+  <div id="cats"></div>
   <ul id="entries"></ul>
-  <p class="quiet" id="none"></p>
-  <button class="wide" id="copy">Copy for check-in</button>
-
-  <section id="by-cat"><h2>By category</h2><ul id="totals"></ul></section>
-
-  <details>
-    <summary>Settings</summary>
-    <form id="budget-form" class="budget">
-      <label for="budget">Starting amount each week</label>
-      <div class="row"><span class="field">$<input id="budget" inputmode="decimal"></span><button>Save</button></div>
-      <p class="quiet">Applies from this week on. Past weeks keep the amount they had.</p>
-    </form>
-    <p class="quiet" id="backed"></p>
-    <div class="row">
-      <button type="button" data-backup>Back up</button>
-      <button type="button" id="restore">Restore</button>
-      <input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden aria-label="Backup file">
-    </div>
-    <p class="quiet">Clearing Chrome's site data erases your spending. A backup saved to Drive brings it back, on this phone or a new one.</p>
-  </details>
 </main>
 
-<div id="toast" hidden><span id="toast-text" role="status"></span><button id="undo">Undo</button></div>
+<dialog id="settings" aria-label="Settings">
+  <form id="budget-form" autocomplete="off">
+    <label for="budget">Weekly amount</label>
+    <div class="row"><span class="field amount">$<input id="budget" inputmode="decimal"></span><button class="main">Save</button></div>
+  </form>
+  <div class="row">
+    <button type="button" id="backup"><svg><use href="#i-backup"/></svg>Back up</button>
+    <button type="button" id="restore"><svg><use href="#i-restore"/></svg>Restore</button>
+    <input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden aria-label="Backup file">
+  </div>
+  <p id="backed"></p>
+  <button type="button" id="close-settings" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+</dialog>
+
+<div id="toast" popover="manual"><span id="toast-text" role="status"></span><button id="undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button></div>
 
 <script>
 'use strict';
 // Manitoba stays on UTC-5 all year since 2026. A fixed offset is right even on phones with older time zone data.
 const UTC_OFFSET = -5;
 const BUDGET = 60000;                 // cents
-const CATS = ['Groceries', 'Eating out', 'Shopping', 'Fun', 'Cash and e-transfers', 'Tobacco and alcohol'];
+// The name is what gets saved and copied. The label is what fits on the button.
+const CATS = [
+  { name: 'Groceries', label: 'Groceries', icon: 'cart' },
+  { name: 'Eating out', label: 'Eating out', icon: 'food' },
+  { name: 'Shopping', label: 'Shopping', icon: 'bag' },
+  { name: 'Fun', label: 'Fun', icon: 'ticket' },
+  { name: 'Cash and e-transfers', label: 'Cash', icon: 'cash' },
+  { name: 'Tobacco and alcohol', label: 'Drink, smoke', icon: 'vice' },
+];
 const KEY = 'weekly-spending';
 const $ = id => document.getElementById(id);
 
@@ -154,6 +185,7 @@ const plus = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().sli
 const monday = day => plus(day, -((new Date(day).getUTCDay() + 6) % 7));
 const show = (day, options) => new Date(day).toLocaleDateString('en-CA', { timeZone: 'UTC', ...options });
 const short = day => show(day, { month: 'short', day: 'numeric' });
+const range = (a, b) => `${short(a)} – ${a.slice(0, 7) === b.slice(0, 7) ? Number(b.slice(8)) : short(b)}`;
 const long = day => show(day, { weekday: 'short', month: 'short', day: 'numeric' });
 const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) && plus(d, 0) === d;
 
@@ -197,8 +229,15 @@ let seenDay = today(), week = monday(seenDay);
 
 function li(...children) { const e = document.createElement('li'); e.append(...children); return e; }
 function el(tag, text, props = {}) { return Object.assign(document.createElement(tag), { textContent: text }, props); }
+const SVG = 'http://www.w3.org/2000/svg';
+function icon(name) {
+  const svg = document.createElementNS(SVG, 'svg'), use = document.createElementNS(SVG, 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.append(use);
+  return svg;
+}
 const inWeek = w => data.entries.filter(e => e.day >= w && e.day <= plus(w, 6));
-const byCat = list => [...new Set([...CATS, ...list.map(e => e.cat)])]
+const byCat = list => [...new Set([...CATS.map(c => c.name), ...list.map(e => e.cat)])]
   .map(cat => [cat, sum(list.filter(e => e.cat === cat))]).filter(([, c]) => c);
 
 function draw() {
@@ -207,39 +246,44 @@ function draw() {
   const budget = budgetFor(week), spent = sum(list), left = budget - spent;
   document.body.dataset.level = left < 0 ? 'over' : left <= budget / 5 ? 'low' : 'fine';
   $('tank').style.setProperty('--left', Math.max(0, left / budget));
-  $('week').textContent = (current ? 'This week, ' : '') + short(week) + ' to ' + short(plus(week, 6));
+  $('week').textContent = range(week, plus(week, 6));
   $('left').textContent = money(Math.abs(left));
   const days = (Date.parse(plus(thisWeek, 7)) - Date.parse(now)) / 864e5;
   const perDay = Math.floor(left / days / 100) * 100;
-  $('detail').textContent = (left < 0 ? 'over your ' : 'left of ') + money(budget) + '. ' +
-    (!current ? `You spent ${money(spent)}.` :
-      left <= 0 ? 'It resets on Monday.' :
-      days === 1 ? 'Last day, it resets tomorrow.' : `About ${money(perDay)} a day until Monday.`);
+  $('detail').textContent = !current ? `${money(spent)} spent` :
+    left < 0 ? 'over' : left === 0 ? 'until Monday' : days === 1 ? 'last day' : `${money(perDay)} a day`;
   const first = data.entries.reduce((a, e) => e.day < a ? e.day : a, now);
   $('prev').disabled = week <= monday(first);
   $('next').disabled = current;
   $('add').hidden = $('copy').hidden = !current;
   $('day').max = now;
 
-  $('list-title').textContent = current ? 'Spent this week' : 'Spent that week';
   $('entries').replaceChildren(...list.map(e => {
-    const what = el('span', e.note || e.cat, { className: 'what' });
-    what.append(el('small', long(e.day) + (e.note ? ', ' + e.cat.toLowerCase() : '')));
-    const x = el('button', '×', { ariaLabel: `Delete ${money(e.cents)}, ${e.note || e.cat}` });
+    const cat = CATS.find(c => c.name === e.cat);
+    const what = el('span', e.note || cat?.label || e.cat, { className: 'what' });
+    what.append(el('small', show(e.day, { weekday: 'short' })));
+    const x = el('button', '', { ariaLabel: `Delete ${money(e.cents)}, ${e.note || e.cat}` });
+    x.append(icon('close'));
     x.onclick = () => {
       if (change(d => { d.entries = d.entries.filter(o => o.id !== e.id); }))
-        toast(`Deleted ${money(e.cents)}.`, () => change(d => { d.entries.push(e); }));
+        toast(`Deleted ${money(e.cents)}`, () => change(d => { d.entries.push(e); }));
     };
-    return li(what, el('b', money(e.cents)), x);
+    return li(icon(cat?.icon ?? 'other'), what, el('b', money(e.cents)), x);
   }));
-  $('none').textContent = list.length ? '' : 'Nothing yet.';
-  $('by-cat').hidden = !list.length;
-  $('totals').replaceChildren(...byCat(list).map(([cat, c]) => li(el('span', cat), el('b', money(c)))));
+  for (const b of $('cats').children) {
+    const c = sum(list.filter(e => e.cat === b.name));
+    b.disabled = !current;
+    b.lastChild.textContent = c ? money(c) : '';
+    b.ariaLabel = b.name + (c ? ', ' + money(c) : '');
+  }
 
   if (document.activeElement !== $('budget')) $('budget').value = (budgetFor(thisWeek) / 100).toFixed(2).replace('.00', '');
-  $('backed').textContent = data.backedUp ? `Last backup: ${long(data.backedUp)}.` : 'Not backed up yet.';
+  $('backed').textContent = `Saved only on this phone. Last backup: ${data.backedUp ? short(data.backedUp) : 'never'}.`;
   const since = data.backedUp ?? first;
-  $('nudge').hidden = !data.entries.length || plus(since, 14) > now;
+  // A red dot on the settings icon means it's time to back up.
+  const due = data.entries.length > 0 && plus(since, 14) <= now;
+  $('open-settings').classList.toggle('due', due);
+  $('open-settings').ariaLabel = due ? 'Settings, backup due' : 'Settings';
 }
 
 let toastTimer, undo;
@@ -248,30 +292,56 @@ function toast(text, onUndo) {
   undo = onUndo;
   $('toast-text').textContent = text;
   $('undo').hidden = !onUndo;
-  $('toast').hidden = false;
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 7000);
+  // Closing and reopening puts it above the settings window.
+  $('toast').hidePopover();
+  $('toast').showPopover();
+  toastTimer = setTimeout(() => $('toast').hidePopover(), 5000);
 }
-$('undo').onclick = () => { $('toast').hidden = true; undo?.(); };
+$('undo').onclick = () => { $('toast').hidePopover(); undo?.(); };
 
-const HINT = 'Type the amount, then tap what it was for.';
-function hint(text = HINT) { $('hint').textContent = text; $('hint').classList.toggle('ask', text !== HINT); }
+const hint = (text = '') => { $('hint').textContent = text; };
+
+// Closing the day and note clears them, so a hidden old date can't be used by accident.
+function extra(open) {
+  $('extra').hidden = !open;
+  $('more').ariaExpanded = open;
+  if (!open) { $('day').value = today(); $('note').value = ''; }
+}
+$('more').onclick = () => { hint(); extra($('extra').hidden); };
 
 function add(cat) {
   const c = cents($('amount').value), day = $('day').value;
-  if (!c) { hint('Enter an amount first, like 12.50.'); $('amount').focus(); return; }
-  if (!isDay(day) || day > today()) { hint('Pick today or an earlier day.'); $('day').focus(); return; }
+  if (!c) { hint('Enter an amount'); $('amount').focus(); return; }
+  if (!isDay(day) || day > today()) { hint('Pick today or earlier'); $('day').focus(); return; }
   const e = { id: crypto.randomUUID(), day, cents: c, cat, note: $('note').value.trim(), at: Date.now() };
   if (!change(d => { d.entries.push(e); })) return;
-  $('amount').value = $('note').value = '';
-  $('day').value = today();
+  $('amount').value = '';
+  extra(false);
   $('amount').blur();
   hint();
-  toast(`Added ${money(c)} to ${cat.toLowerCase()}${day === today() ? '' : ', ' + short(day)}.`,
+  toast(`${money(c)} ${cat.toLowerCase()}${day === today() ? '' : ', ' + short(day)}`,
     () => change(d => { d.entries = d.entries.filter(o => o.id !== e.id); }));
   navigator.storage?.persist?.();   // ask Chrome not to clear this under storage pressure
 }
-$('cats').append(...CATS.map(cat => el('button', cat.replace('-', '\u2011'), { type: 'button', onclick: () => add(cat) })));
-$('add').onsubmit = e => { e.preventDefault(); hint(cents($('amount').value) ? 'Now tap what it was for.' : 'Enter an amount first, like 12.50.'); };
+$('cats').append(...CATS.map(({ name, label, icon: i }) => {
+  const b = el('button', '', { type: 'button', name, onclick: () => add(name) });
+  b.append(icon(i), el('span', label), el('small', ''));
+  return b;
+}));
+$('amount').oninput = () => hint();
+
+// The number pad is part of the page, so there's no keyboard to wait for and it never covers the categories.
+$('keys').append(...'123456789.0<'.split('').map(k => {
+  const b = el('button', k === '<' ? '' : k, { type: 'button' });
+  if (k === '<') { b.ariaLabel = 'Delete last digit'; b.append(icon('erase')); }
+  b.onclick = () => {
+    const old = $('amount').value, next = k === '<' ? old.slice(0, -1) : old + k;
+    if (/^\d{0,6}(\.\d{0,2})?$/.test(next)) $('amount').value = next;
+    hint();
+  };
+  return b;
+}));
+$('add').onsubmit = e => { e.preventDefault(); hint(cents($('amount').value) ? 'Tap a category' : 'Enter an amount'); };
 $('prev').onclick = () => { week = plus(week, -7); draw(); };
 $('next').onclick = () => { week = plus(week, 7); draw(); };
 
@@ -284,17 +354,23 @@ function checkIn() {
 }
 $('copy').onclick = async () => {
   const text = checkIn();
-  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into your check-in.'); }
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
   catch { toast(text); }
+};
+
+$('open-settings').onclick = () => { draw(); $('settings').showModal(); };
+$('close-settings').onclick = () => $('settings').close();
+$('settings').onclick = e => {   // a tap outside closes it
+  const r = $('settings').getBoundingClientRect();
+  if (e.target === $('settings') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $('settings').close();
 };
 
 $('budget-form').onsubmit = e => {
   e.preventDefault();
   const c = cents($('budget').value), from = monday(today());
-  if (!c) return toast('Enter a weekly amount, like 600.');
-  $('budget').blur();
+  if (!c) return toast('Enter an amount');
   if (change(d => { d.budgets = [...d.budgets.filter(b => b.from !== from), { from, cents: c }]; }))
-    toast(`Your week now starts at ${money(c)}.`);
+    $('settings').close();
 };
 
 // The backup is JSON in a .txt file, because Android's share sheet refuses .json files.
@@ -305,14 +381,14 @@ async function backup() {
     try { await navigator.share({ files: [file] }); }
     catch (e) { if (e.name === 'AbortError') return; download(file); }
   } else download(file);
-  if (change(d => { d.backedUp = now; })) toast('Backup made.');
+  if (change(d => { d.backedUp = now; })) toast('Backed up');
 }
 function download(file) {
   const a = el('a', '', { href: URL.createObjectURL(file), download: file.name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-document.querySelectorAll('[data-backup]').forEach(b => { b.onclick = backup; });
+$('backup').onclick = backup;
 $('restore').onclick = () => $('file').click();
 $('file').onchange = async () => {
   const file = $('file').files[0];
@@ -328,7 +404,7 @@ $('file').onchange = async () => {
     d.entries.push(...missing);
     d.budgets.push(...saved.budgets.filter(b => !d.budgets.some(o => o.from === b.from)));
     d.backedUp ??= isDay(saved.backedUp) ? saved.backedUp : null;
-  })) toast(`Restored ${missing.length} ${missing.length === 1 ? 'purchase' : 'purchases'}.`);
+  })) toast(`Restored ${missing.length} ${missing.length === 1 ? 'purchase' : 'purchases'}`);
 };
 
 // Move to the new day or week when the app is reopened or left open past midnight.
@@ -345,7 +421,6 @@ setInterval(tick, 30000);
 addEventListener('storage', e => { if (e.key === KEY || e.key === null) { try { data = load(); draw(); } catch { broken = true; } } });
 
 $('day').value = seenDay;
-hint();
 draw();
 if (broken) toast("Can't read the saved spending. Restore a backup to continue.");
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
